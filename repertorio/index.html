@@ -89,14 +89,14 @@
 <script src="/script.js"></script>
 <script id="deliverock-repertoire-script">
 (()=>{
- const defaults=[{"title": "Start Me Up", "artist": "The Rolling Stones", "category": "internazionale"}, {"title": "Hard to Handle", "artist": "Otis Redding / The Black Crowes", "category": "internazionale"}, {"title": "Proud Mary", "artist": "Creedence Clearwater Revival / Tina Turner", "category": "internazionale"}, {"title": "Come Together", "artist": "The Beatles", "category": "internazionale"}, {"title": "Crazy Little Thing Called Love", "artist": "Queen", "category": "internazionale"}, {"title": "Fortunate Son", "artist": "Creedence Clearwater Revival", "category": "internazionale"}, {"title": "Long Train Runnin’", "artist": "The Doobie Brothers", "category": "internazionale"}, {"title": "Burning Love", "artist": "Elvis Presley", "category": "internazionale"}, {"title": "Jailhouse Rock", "artist": "Elvis Presley", "category": "internazionale"}, {"title": "Break On Through", "artist": "The Doors", "category": "internazionale"}, {"title": "Summer of ’69", "artist": "Bryan Adams", "category": "internazionale"}, {"title": "Don’t Look Back in Anger", "artist": "Oasis", "category": "internazionale"}, {"title": "Love Me Two Times", "artist": "The Doors", "category": "internazionale"}, {"title": "All Right Now", "artist": "Free", "category": "internazionale"}, {"title": "Unchain", "artist": "Titolo / artista da confermare", "category": "internazionale"}, {"title": "Crocodile Rock", "artist": "Elton John", "category": "internazionale"}, {"title": "Every Breath You Take", "artist": "The Police", "category": "internazionale"}, {"title": "Because the Night", "artist": "Patti Smith / Bruce Springsteen", "category": "internazionale"}, {"title": "No Surrender", "artist": "Bruce Springsteen", "category": "internazionale"}, {"title": "Have You Ever Seen the Rain", "artist": "Creedence Clearwater Revival", "category": "internazionale"}, {"title": "My Sharona", "artist": "The Knack", "category": "internazionale"}, {"title": "Footloose", "artist": "Kenny Loggins", "category": "internazionale"}, {"title": "One", "artist": "U2 (da confermare)", "category": "internazionale"}, {"title": "Let It Be", "artist": "The Beatles", "category": "internazionale"}, {"title": "America", "artist": "Gianna Nannini", "category": "italiano"}, {"title": "Gloria", "artist": "Umberto Tozzi (da confermare)", "category": "italiano"}, {"title": "Ho in mente te", "artist": "Equipe 84", "category": "italiano"}, {"title": "Ragazzo di strada", "artist": "I Corvi", "category": "italiano"}, {"title": "Diavolo in me", "artist": "Zucchero", "category": "italiano"}, {"title": "Dieci ragazze", "artist": "Lucio Battisti", "category": "italiano"}, {"title": "Se perdo anche te", "artist": "Gianni Morandi", "category": "italiano"}, {"title": "A mano a mano", "artist": "Riccardo Cocciante / Rino Gaetano", "category": "italiano"}, {"title": "Senza parole", "artist": "Vasco Rossi", "category": "italiano"}, {"title": "50 Special", "artist": "Lùnapop", "category": "italiano"}, {"title": "Lunedì", "artist": "Artista da confermare", "category": "italiano"}, {"title": "Paloma", "artist": "Artista da confermare", "category": "italiano"}, {"title": "Urlando contro il cielo", "artist": "Ligabue", "category": "italiano"}];
  const repo='carlozerbi1972-bit/Deliverock';
  const grid=document.getElementById('dr-rep-grid');
  const count=document.getElementById('dr-rep-count');
  const message=document.getElementById('dr-rep-message');
- let all=defaults,filter='tutti';
+ let all=[],filter='tutti',loaded=false;
  const normalize=s=>String(s||'').trim().toLocaleLowerCase('it');
  function render(){
+   if(!loaded)return;
    grid.replaceChildren();
    const shown=all.filter(s=>filter==='tutti'||s.category===filter)
      .sort((a,b)=>a.title.localeCompare(b.title,'it',{sensitivity:'base',numeric:true}));
@@ -114,9 +114,8 @@
    filter=b.dataset.category;
    document.querySelectorAll('.dr-rep-filter').forEach(x=>x.classList.toggle('active',x===b));render();
  }));
- render();
  // GitHub Pages e' statico: leggiamo i file pubblici salvati da Pages CMS.
- // La prima fase conserva i brani storici; quelli modificati nel CMS prevalgono per titolo.
+ // Pages CMS è la sola fonte del repertorio.
  async function loadCMS(){
    try{
      const r=await fetch('https://api.github.com/repos/'+repo+'/contents/repertorio?ref=main',{headers:{'Accept':'application/vnd.github+json'}});
@@ -124,17 +123,17 @@
      const files=(await r.json()).filter(x=>x.type==='file'&&/\.(md|json)$/i.test(x.name));
      const entries=await Promise.all(files.map(async f=>{
        try{
-         const rr=await fetch(f.download_url);if(!rr.ok)return null;
+         const rr=await fetch(f.download_url);if(!rr.ok)throw Error('File non disponibile');
          const raw=(await rr.text()).trim();let item;
          try{item=JSON.parse(raw)}catch(e){return null}
          if(!item||!item.title)return null;
          return {title:String(item.title),artist:String(item.artist||''),category:item.category==='italiano'?'italiano':'internazionale'};
-       }catch(e){return null}
+       }catch(e){throw e}
      }));
-     const map=new Map(defaults.map(s=>[normalize(s.title),s]));
+     const map=new Map();
      entries.filter(Boolean).forEach(s=>map.set(normalize(s.title),s));
-     all=[...map.values()];render();
-   }catch(e){console.warn('Repertorio CMS non raggiungibile; mostro i brani inclusi nel sito.',e)}
+     all=[...map.values()];loaded=true;render();
+   }catch(e){message.textContent='Repertorio temporaneamente non disponibile. Riprova più tardi.';console.warn('Repertorio CMS non raggiungibile.',e)}
  }
  loadCMS();
 })();
