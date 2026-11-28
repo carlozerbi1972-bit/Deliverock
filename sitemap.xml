@@ -1,8 +1,9 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.deliverock.it/</loc>
-  </url>
+  <url><loc>https://www.deliverock.it/</loc></url>
+  <url><loc>https://www.deliverock.it/la-band/</loc></url>
+  <url><loc>https://www.deliverock.it/live/</loc></url>
+  <url><loc>https://www.deliverock.it/repertorio/</loc></url>
+  <url><loc>https://www.deliverock.it/gallery/</loc></url>
+  <url><loc>https://www.deliverock.it/contatti/</loc></url>
 </urlset>
-  
