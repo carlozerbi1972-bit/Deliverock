@@ -77,6 +77,48 @@ content:
         label: Descrizione
         type: text
 
+  - name: concerti
+    label: Concerti
+    type: collection
+    path: concerti
+    format: json
+    filename: "{primary}.json"
+    fields:
+      - name: title
+        label: Titolo del concerto
+        type: string
+        required: true
+      - name: date
+        label: Data del concerto
+        type: date
+        required: true
+      - name: time
+        label: Orario
+        type: string
+      - name: venue
+        label: Nome del locale
+        type: string
+        required: true
+      - name: city
+        label: Comune
+        type: string
+        required: true
+      - name: address
+        label: Indirizzo
+        type: string
+      - name: description
+        label: Descrizione evento
+        type: text
+      - name: poster
+        label: Locandina
+        type: image
+      - name: maps
+        label: Link Google Maps
+        type: string
+      - name: booking
+        label: Link prenotazioni
+        type: string
+
 
 media:
   input: assets/band
