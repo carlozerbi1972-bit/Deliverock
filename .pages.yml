@@ -5,6 +5,7 @@ content:
     type: collection
     path: repertorio
     format: json
+    filename: "{primary}.json"
     fields:
       - name: title
         label: Titolo
